@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World News</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#14171a;--mute:#667085;--accent:#1a56db;--line:#e4e7ec}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#181c22;--text:#eef0f3;--mute:#9aa4b2;--accent:#6ea0ff;--line:#262c35}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Gujarati",sans-serif;background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;z-index:5}
+h1{margin:0 0 10px;font-size:20px}
+.bar{display:flex;gap:10px;flex-wrap:wrap}
+label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}
+select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px}
+main{max-width:760px;margin:0 auto;padding:14px}
+.meta{font-size:12px;color:var(--mute);margin:4px 2px 12px}
+a.item{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;text-decoration:none;color:inherit}
+a.item:hover{border-color:var(--accent)}
+.t{font-size:16px;line-height:1.4;font-weight:600}
+.s{margin-top:6px;font-size:12px;color:var(--mute)}
+.s b{color:var(--accent);font-weight:600}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>World News</h1>
+  <div class="bar">
+    <label>Country<select id="country"></select></label>
+    <label>Language<select id="lang"></select></label>
+  </div>
+</header>
+<main>
+  <div class="meta" id="meta"></div>
+  <div id="list"></div>
+</main>
+<script>
+let DATA=null;
+const $=id=>document.getElementById(id);
+const countrySel=$("country"),langSel=$("lang");
+
+function ago(iso){
+  if(!iso)return"";
+  const m=Math.round((Date.now()-new Date(iso))/60000);
+  if(m<1)return"just now";
+  if(m<60)return m+" min ago";
+  const h=Math.round(m/60);
+  if(h<24)return h+" h ago";
+  return Math.round(h/24)+" d ago";
+}
+function fillLangs(){
+  const langs=Object.keys(DATA.countries[countrySel.value].languages);
+  const saved=localStorage.getItem("wn_lang");
+  langSel.innerHTML="";
+  langs.forEach(l=>langSel.add(new Option(l,l)));
+  langSel.value=langs.includes(saved)?saved:langs[0];
+}
+function render(){
+  const items=DATA.countries[countrySel.value].languages[langSel.value]||[];
+  localStorage.setItem("wn_country",countrySel.value);
+  localStorage.setItem("wn_lang",langSel.value);
+  $("meta").textContent=DATA.updated?"Updated "+ago(DATA.updated):"";
+  const list=$("list");
+  list.innerHTML="";
+  if(!items.length){list.innerHTML='<div class="empty">No news available yet.</div>';return;}
+  items.forEach(n=>{
+    const a=document.createElement("a");
+    a.className="item";a.href=n.link;a.target="_blank";a.rel="noopener noreferrer";
+    const t=document.createElement("div");t.className="t";t.textContent=n.title;
+    const s=document.createElement("div");s.className="s";
+    const b=document.createElement("b");b.textContent=n.source||"";
+    s.append(b,(n.source?" · ":"")+ago(n.published));
+    a.append(t,s);list.append(a);
+  });
+}
+fetch("data/news.json?t="+Date.now()).then(r=>r.json()).then(d=>{
+  DATA=d;
+  Object.entries(d.countries).forEach(([c,v])=>countrySel.add(new Option(v.name,c)));
+  const sc=localStorage.getItem("wn_country");
+  if(sc&&d.countries[sc])countrySel.value=sc;
+  fillLangs();render();
+}).catch(()=>{$("list").innerHTML='<div class="empty">Could not load news.</div>'});
+countrySel.onchange=()=>{fillLangs();render()};
+langSel.onchange=render;
+</script>
+</body>
+</html>

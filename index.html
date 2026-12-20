@@ -3,14 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>World News</title>
+<title>ExaNews</title>
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--text:#14171a;--mute:#667085;--accent:#1a56db;--line:#e4e7ec}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#181c22;--text:#eef0f3;--mute:#9aa4b2;--accent:#6ea0ff;--line:#262c35}}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Gujarati",sans-serif;background:var(--bg);color:var(--text)}
 header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;z-index:5}
-h1{margin:0 0 10px;font-size:20px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+h1{margin:0;font-size:20px}
+#reload{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#reload:active{border-color:var(--accent)}
+#reload.spin svg{animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 .bar{display:flex;gap:10px;flex-wrap:wrap}
 label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}
 select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px}
@@ -32,7 +37,8 @@ main{max-width:760px;margin:0 auto;padding:14px}
 </head>
 <body>
 <header>
-  <h1>World News</h1>
+  <div class="top"><h1>ExaNews</h1>
+    <button id="reload" type="button" title="Reload" aria-label="Reload"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg></button></div>
   <div class="bar">
     <label>Country<select id="country"></select></label>
     <label>Language<select id="lang"></select></label>
@@ -101,13 +107,22 @@ function render(){
     list.append(box);
   });
 }
-fetch("data/news.json?t="+Date.now()).then(r=>r.json()).then(d=>{
-  DATA=d;
-  Object.entries(d.countries).sort((x,y)=>x[1].name.localeCompare(y[1].name)).forEach(([c,v])=>countrySel.add(new Option(v.name,c)));
-  const sc=localStorage.getItem("wn_country");
-  countrySel.value=(sc&&d.countries[sc])?sc:(d.countries.IN?"IN":countrySel.options[0].value);
-  fillLangs();render();
-}).catch(()=>{$("list").innerHTML='<div class="empty">Could not load news.</div>'});
+let first=true;
+const reloadBtn=$("reload");
+function load(){
+  reloadBtn.classList.add("spin");
+  return fetch("data/news.json?t="+Date.now()).then(r=>r.json()).then(d=>{
+    const keep=first?localStorage.getItem("wn_country"):countrySel.value;
+    DATA=d;
+    countrySel.innerHTML="";
+    Object.entries(d.countries).sort((x,y)=>x[1].name.localeCompare(y[1].name)).forEach(([c,v])=>countrySel.add(new Option(v.name,c)));
+    countrySel.value=(keep&&d.countries[keep])?keep:(d.countries.IN?"IN":countrySel.options[0].value);
+    fillLangs();render();first=false;
+  }).catch(()=>{if(first)$("list").innerHTML='<div class="empty">Could not load news.</div>'})
+  .finally(()=>reloadBtn.classList.remove("spin"));
+}
+reloadBtn.onclick=load;
+load();
 countrySel.onchange=()=>{fillLangs();render()};
 langSel.onchange=render;
 </script>

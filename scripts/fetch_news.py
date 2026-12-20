@@ -1,7 +1,8 @@
-import json, urllib.request, xml.etree.ElementTree as ET
+import json, re, urllib.request, xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
+# country code: (name, [(lang label, hl, ceid language)])
 COUNTRIES = {
  "IN": ("India", [("English","en-IN","en"),("Gujarati","gu","gu"),("Hindi","hi","hi"),("Marathi","mr","mr"),("Tamil","ta","ta"),("Telugu","te","te"),("Bengali","bn","bn")]),
  "US": ("United States", [("English","en-US","en"),("Spanish","es-419","es-419")]),
@@ -14,6 +15,15 @@ COUNTRIES = {
  "JP": ("Japan", [("Japanese","ja","ja")]),
  "BR": ("Brazil", [("Portuguese","pt-BR","pt-419")]),
 }
+
+def related(desc, main_title):
+    out = []
+    for m in re.finditer(r'<a href="([^"]+)"[^>]*>(.*?)</a>(?:&nbsp;|\s)*<font[^>]*>(.*?)</font>', desc or "", re.S):
+        t = html.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip()
+        src = html.unescape(m.group(3)).strip()
+        if t and t != main_title and not main_title.startswith(t[:40]):
+            out.append({"title": t, "source": src, "link": html.unescape(m.group(1))})
+    return out[:4]
 
 def fetch(gl, hl, lang):
     url = f"https://news.google.com/rss?hl={hl}&gl={gl}&ceid={gl}:{lang}"
@@ -30,7 +40,8 @@ def fetch(gl, hl, lang):
             ts = parsedate_to_datetime(it.findtext("pubDate")).astimezone(timezone.utc).isoformat()
         except Exception:
             ts = ""
-        items.append({"title": title, "link": it.findtext("link"), "source": src, "published": ts})
+        items.append({"title": title, "link": it.findtext("link"), "source": src, "published": ts,
+                      "related": related(it.findtext("description"), title)})
         if len(items) >= 30:
             break
     return items

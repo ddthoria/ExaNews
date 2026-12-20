@@ -16,8 +16,14 @@ label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4p
 select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px}
 main{max-width:760px;margin:0 auto;padding:14px}
 .meta{font-size:12px;color:var(--mute);margin:4px 2px 12px}
-a.item{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;text-decoration:none;color:inherit}
-a.item:hover{border-color:var(--accent)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}
+.item:hover,.item.open{border-color:var(--accent)}
+.more{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+.item.open .more{display:block}
+.more h4{margin:0 0 6px;font-size:12px;color:var(--mute);font-weight:600}
+.more ul{margin:0 0 10px;padding-left:18px}
+.more li{margin-bottom:6px}
+.more a{color:var(--accent);text-decoration:none}
 .t{font-size:16px;line-height:1.4;font-weight:600}
 .s{margin-top:6px;font-size:12px;color:var(--mute)}
 .s b{color:var(--accent);font-weight:600}
@@ -66,13 +72,33 @@ function render(){
   list.innerHTML="";
   if(!items.length){list.innerHTML='<div class="empty">No news available yet.</div>';return;}
   items.forEach(n=>{
-    const a=document.createElement("a");
-    a.className="item";a.href=n.link;a.target="_blank";a.rel="noopener noreferrer";
+    const box=document.createElement("div");
+    box.className="item";
     const t=document.createElement("div");t.className="t";t.textContent=n.title;
     const s=document.createElement("div");s.className="s";
     const b=document.createElement("b");b.textContent=n.source||"";
     s.append(b,(n.source?" · ":"")+ago(n.published));
-    a.append(t,s);list.append(a);
+    const more=document.createElement("div");more.className="more";
+    const rel=n.related||[];
+    if(rel.length){
+      const h=document.createElement("h4");h.textContent="Also reported by";
+      const ul=document.createElement("ul");
+      rel.forEach(r=>{
+        const li=document.createElement("li");
+        const a=document.createElement("a");a.href=r.link;a.textContent=r.title;
+        a.onclick=e=>e.stopPropagation();
+        li.append(a,r.source?" ("+r.source+")":"");
+        ul.append(li);
+      });
+      more.append(h,ul);
+    }
+    const full=document.createElement("a");
+    full.href=n.link;full.textContent="Read full story";
+    full.onclick=e=>e.stopPropagation();
+    more.append(full);
+    box.append(t,s,more);
+    box.onclick=()=>box.classList.toggle("open");
+    list.append(box);
   });
 }
 fetch("data/news.json?t="+Date.now()).then(r=>r.json()).then(d=>{

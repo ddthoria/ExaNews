@@ -1,4 +1,4 @@
-import json, re, urllib.request, xml.etree.ElementTree as ET
+import json, re, html, urllib.request, xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 

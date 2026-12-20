@@ -103,9 +103,9 @@ function render(){
 }
 fetch("data/news.json?t="+Date.now()).then(r=>r.json()).then(d=>{
   DATA=d;
-  Object.entries(d.countries).forEach(([c,v])=>countrySel.add(new Option(v.name,c)));
+  Object.entries(d.countries).sort((x,y)=>x[1].name.localeCompare(y[1].name)).forEach(([c,v])=>countrySel.add(new Option(v.name,c)));
   const sc=localStorage.getItem("wn_country");
-  if(sc&&d.countries[sc])countrySel.value=sc;
+  countrySel.value=(sc&&d.countries[sc])?sc:(d.countries.IN?"IN":countrySel.options[0].value);
   fillLangs();render();
 }).catch(()=>{$("list").innerHTML='<div class="empty">Could not load news.</div>'});
 countrySel.onchange=()=>{fillLangs();render()};

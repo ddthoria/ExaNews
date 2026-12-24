@@ -16,11 +16,20 @@ html{touch-action:pan-x pan-y}
 body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Gujarati",sans-serif;background:var(--bg);color:var(--text)}
 header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;z-index:5}
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-h1{margin:0;font-size:20px;color:#1a56db}.btns{display:flex;gap:8px}
-.ib{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px}
+h1{margin:0;font-size:20px;color:#1a56db}.btns{display:flex;gap:6px}
+.ib{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px}
 .ib:active{border-color:var(--accent)}
 #savedBtn.on{color:var(--accent);border-color:var(--accent)}
 #fsBtn{font-size:15px;font-weight:700}
+#infoBtn{font:italic 700 20px Georgia,serif}
+#about{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+#about .card{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:22px 20px 18px;max-width:420px;width:100%;max-height:85vh;overflow:auto;position:relative;line-height:1.5}
+#about h2{margin:0 0 4px;font-size:22px;color:#1a56db}
+#about .by{font-size:16px;font-weight:600;margin:0 0 14px}
+#about p,#about li{font-size:14px;color:var(--text)}
+#about ul{padding-left:18px;margin:8px 0 0}#about li{margin-bottom:6px}
+#about .note{font-size:12px;color:var(--mute);margin-top:12px}
+#aboutX{position:absolute;top:10px;right:10px;width:34px;height:34px;font-size:16px}
 #reload.spin svg{animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .bar{display:flex;gap:10px;flex-wrap:wrap}
 label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}
@@ -71,6 +80,7 @@ main{max-width:760px;margin:0 auto;padding:14px}
       <button id="fsBtn" class="ib" type="button">Aa</button>
       <button id="theme" class="ib" type="button"></button>
       <button id="reload" class="ib" type="button" title="Reload" aria-label="Reload"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg></button>
+      <button id="infoBtn" class="ib" type="button" title="About" aria-label="About">i</button>
     </div></div>
   <div class="bar">
     <label>Country<select id="country"></select></label>
@@ -87,6 +97,20 @@ main{max-width:760px;margin:0 auto;padding:14px}
   <button id="moreBtn" type="button" hidden>Load more</button>
 </main>
 <button id="totop" type="button" title="Back to top" aria-label="Back to top" hidden>↑</button>
+<div id="about" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="abt">
+  <button id="aboutX" class="ib" type="button" title="Close" aria-label="Close">✕</button>
+  <h2 id="abt">ExaNews</h2>
+  <div class="by">Developed by D.D.Thoria🇮🇳</div>
+  <p>ExaNews brings the latest headlines from <b id="abCount">many</b> countries to one place, country-wise and in your language.</p>
+  <ul>
+    <li>News refreshes automatically about every 10 minutes.</li>
+    <li>Browse by country, language and category, or search within the list.</li>
+    <li>Tap a story to see other outlets reporting it, then open the full story at its original source.</li>
+    <li>Save stories with ★, share them, and choose your theme and text size.</li>
+    <li>Add ExaNews to your Home Screen from your browser menu to use it like an app.</li>
+  </ul>
+  <div class="note">Headlines are collected from Google News. All articles belong to their respective publishers. Your saved stories and settings stay only on your device.</div>
+</div></div>
 <div id="toast"></div>
 <script>
 const $=id=>document.getElementById(id),root=document.documentElement,PAGE=10;
@@ -195,6 +219,11 @@ async function init(){
   const sc=LS.get("wn_country","");countrySel.value=IDX.countries[sc]?sc:(IDX.countries.IN?"IN":countrySel.options[0].value);
   fillLangs();loadCountry();
 }
+function openAbout(){if(IDX)$("abCount").textContent=Object.keys(IDX.countries).length;$("about").hidden=false}
+function closeAbout(){$("about").hidden=true}
+$("infoBtn").onclick=openAbout;$("aboutX").onclick=closeAbout;
+$("about").onclick=e=>{if(e.target===$("about"))closeAbout()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAbout()});
 applyTheme();applyFs();buildTabs();netUpdate();init();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>

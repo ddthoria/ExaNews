@@ -23,7 +23,10 @@ h1{margin:0;font-size:20px;color:#1a56db}.btns{display:flex;gap:8px}
 .bar{display:flex;gap:10px;flex-wrap:wrap}
 label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}
 select,#q{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px}
-#q{width:100%;margin-top:10px}
+.sw{position:relative;margin-top:10px}
+#q{width:100%;padding-right:42px}
+#q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+#qx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer}
 #cats{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}
 .chip{flex:none;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;cursor:pointer}
 .chip.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
@@ -60,7 +63,7 @@ main{max-width:760px;margin:0 auto;padding:14px}
     <label>Country<select id="country"></select></label>
     <label>Language<select id="lang"></select></label>
   </div>
-  <input id="q" type="search" placeholder="Search news" autocomplete="off">
+  <div class="sw"><input id="q" type="search" placeholder="Search news" autocomplete="off"><button id="qx" type="button" title="Clear" aria-label="Clear" hidden>✕</button></div>
   <div id="cats"></div>
 </header>
 <main>
@@ -139,7 +142,8 @@ $("banner").onclick=()=>{if(pending){CD=pending;CDcode=countrySel.value;pending=
 countrySel.onchange=()=>{LS.set("wn_country",countrySel.value);fillLangs();loadCountry()};
 langSel.onchange=()=>{LS.set("wn_lang",langSel.value);render()};
 reloadBtn.onclick=loadCountry;
-$("q").oninput=e=>{q=e.target.value;render()};
+$("q").oninput=e=>{q=e.target.value;$("qx").hidden=!q;render()};
+$("qx").onclick=()=>{q="";$("q").value="";$("qx").hidden=true;render()};
 setInterval(check,300000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
 (async()=>{

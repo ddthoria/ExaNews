@@ -20,14 +20,15 @@ h1{margin:0;font-size:20px;color:#1a56db}.btns{display:flex;gap:8px}
 .ib{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px}
 .ib:active{border-color:var(--accent)}
 #savedBtn.on{color:var(--accent);border-color:var(--accent)}
+#fsBtn{font-size:15px;font-weight:700}
 #reload.spin svg{animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .bar{display:flex;gap:10px;flex-wrap:wrap}
 label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}
-select,#q{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px}
-.sw{position:relative;margin-top:10px}
+select,#q{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px}
 select{-webkit-appearance:none;appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:14px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23eef0f3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E")}}
 :root[data-theme=dark] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23eef0f3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E")}
+.sw{position:relative;margin-top:10px}
 #q{width:100%;padding-right:42px}
 #q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 #qx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer}
@@ -36,21 +37,28 @@ select{-webkit-appearance:none;appearance:none;padding-right:36px;background-ima
 .chip.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
 main{max-width:760px;margin:0 auto;padding:14px}
 .meta{font-size:12px;color:var(--mute);margin:4px 2px 12px}
+#net{background:#b45309;color:#fff;padding:8px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;text-align:center}
 #banner{display:block;width:100%;margin-bottom:12px;padding:10px;border:0;border-radius:10px;background:var(--accent);color:var(--on);font-size:14px;cursor:pointer}
 .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}
 .item:hover,.item.open{border-color:var(--accent)}
-.t{font-size:16px;line-height:1.4;font-weight:600}
-.s{margin-top:6px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.t{font-size:calc(16px*var(--fs,1));line-height:1.4;font-weight:600}
+.item.read .t{opacity:.55;font-weight:500}
+.s{margin-top:6px;font-size:calc(12px*var(--fs,1));color:var(--mute);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .s b{color:var(--accent);font-weight:600}
 .acts{display:flex;gap:4px}
 .act{background:none;border:0;color:var(--mute);font-size:20px;line-height:1;padding:6px 8px;cursor:pointer}
 .act.on{color:var(--accent)}
-.more{display:none;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+.more{display:none;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);font-size:calc(14px*var(--fs,1));line-height:1.5}
 .item.open .more{display:block}
 .more h4{margin:0 0 6px;font-size:12px;color:var(--mute);font-weight:600}
 .more ul{margin:0 0 10px;padding-left:18px}.more li{margin-bottom:6px}
 .more a{color:var(--accent);text-decoration:none}
 .empty{text-align:center;color:var(--mute);padding:40px 0}
+.err button{display:block;margin:12px auto 0;padding:9px 22px;border-radius:999px;border:0;background:var(--accent);color:var(--on);font-size:15px;cursor:pointer}
+.sk{height:96px;border-radius:12px;margin-bottom:10px;border:1px solid var(--line);background:linear-gradient(90deg,var(--card) 25%,var(--line) 50%,var(--card) 75%);background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+#moreBtn{display:block;margin:6px auto 28px;padding:10px 24px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--accent);font-size:15px;cursor:pointer}
+#totop{position:fixed;right:16px;bottom:20px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--accent);font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:8}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.show{opacity:1}
 </style>
@@ -60,6 +68,7 @@ main{max-width:760px;margin:0 auto;padding:14px}
   <div class="top"><h1>ExaNews</h1>
     <div class="btns">
       <button id="savedBtn" class="ib" type="button" title="Saved" aria-label="Saved">★</button>
+      <button id="fsBtn" class="ib" type="button">Aa</button>
       <button id="theme" class="ib" type="button"></button>
       <button id="reload" class="ib" type="button" title="Reload" aria-label="Reload"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg></button>
     </div></div>
@@ -71,28 +80,37 @@ main{max-width:760px;margin:0 auto;padding:14px}
   <div id="cats"></div>
 </header>
 <main>
+  <div id="net" hidden>Offline. Showing last saved news.</div>
   <button id="banner" type="button" hidden>New news available. Tap to refresh</button>
   <div class="meta" id="meta"></div>
   <div id="list"></div>
+  <button id="moreBtn" type="button" hidden>Load more</button>
 </main>
+<button id="totop" type="button" title="Back to top" aria-label="Back to top" hidden>↑</button>
 <div id="toast"></div>
 <script>
-const $=id=>document.getElementById(id),root=document.documentElement;
+const $=id=>document.getElementById(id),root=document.documentElement,PAGE=10;
 const CATS=[["top","Top"],["business","Business"],["technology","Technology"],["entertainment","Entertainment"],["sports","Sports"],["science","Science"],["health","Health"]];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const countrySel=$("country"),langSel=$("lang"),reloadBtn=$("reload");
-let IDX=null,CD=null,CDcode="",pending=null,q="",cat=LS.get("wn_cat","top"),prevCat="top",saved=[];
+const countrySel=$("country"),langSel=$("lang"),reloadBtn=$("reload"),list=$("list");
+let IDX=null,CD=null,CDcode="",pending=null,q="",cat=LS.get("wn_cat","top"),prevCat="top",saved=[],failed=false,view=[],shown=PAGE,lastKey="",read=new Set();
 if(!CATS.some(c=>c[0]===cat))cat="top";
 try{saved=JSON.parse(LS.get("wn_saved","[]"))}catch(e){}
+try{read=new Set(JSON.parse(LS.get("wn_read","[]")))}catch(e){}
+function markRead(l){if(read.has(l))return;read.add(l);const a=[...read].slice(-500);read=new Set(a);LS.set("wn_read",JSON.stringify(a))}
 function ago(iso){if(!iso)return"";const m=Math.round((Date.now()-new Date(iso))/60000);if(m<1)return"just now";if(m<60)return m+" min ago";const h=Math.round(m/60);return h<24?h+" h ago":Math.round(h/24)+" d ago"}
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1800)}
 const THEMES=["auto","light","dark"],ICON={auto:"◐",light:"☀",dark:"☾"};
 function applyTheme(){const t=LS.get("wn_theme","auto");t==="auto"?root.removeAttribute("data-theme"):root.setAttribute("data-theme",t);$("theme").textContent=ICON[t];$("theme").title="Theme: "+t[0].toUpperCase()+t.slice(1);$("theme").setAttribute("aria-label",$("theme").title)}
 $("theme").onclick=()=>{const t=LS.get("wn_theme","auto");LS.set("wn_theme",THEMES[(THEMES.indexOf(t)+1)%3]);applyTheme()};
+const FS={s:.9,m:1,l:1.2},FSN={s:"Small",m:"Medium",l:"Large"};
+function applyFs(){const k=LS.get("wn_fs","m");root.style.setProperty("--fs",FS[k]||1);$("fsBtn").title="Text size: "+FSN[k];$("fsBtn").setAttribute("aria-label",$("fsBtn").title)}
+$("fsBtn").onclick=()=>{const o=["s","m","l"],k=LS.get("wn_fs","m");LS.set("wn_fs",o[(o.indexOf(k)+1)%3]);applyFs()};
 function buildTabs(){$("savedBtn").classList.toggle("on",cat==="saved");const c=$("cats");c.innerHTML="";CATS.forEach(([k,n])=>{const b=document.createElement("button");b.type="button";b.className="chip"+(k===cat?" on":"");b.textContent=n;b.onclick=()=>{cat=k;LS.set("wn_cat",k);buildTabs();render()};c.append(b)})}
 $("savedBtn").onclick=()=>{if(cat==="saved"){cat=prevCat}else{prevCat=cat;cat="saved"}buildTabs();render()};
 const isSaved=l=>saved.some(x=>x.link===l);
 function toggleSave(n){const i=saved.findIndex(x=>x.link===n.link);i>=0?saved.splice(i,1):saved.unshift(n);LS.set("wn_saved",JSON.stringify(saved))}
+async function share(n){try{if(navigator.share){await navigator.share({title:n.title,text:n.title+"\n"+await shorten(n.link)});return}const t=n.title+"\n"+await shorten(n.link);await navigator.clipboard.writeText(t);toast("Link copied")}catch(e){if(e&&e.name==="AbortError")return;try{await navigator.clipboard.writeText(n.title+"\n"+n.link);toast("Link copied")}catch(_){}}}
 const SHORT={};
 async function shorten(u){
   if(SHORT[u])return SHORT[u];
@@ -100,41 +118,51 @@ async function shorten(u){
   try{const r=await fetch("https://is.gd/create.php?format=json&url="+encodeURIComponent(u),{signal:c.signal});const d=await r.json();if(d.shorturl){SHORT[u]=d.shorturl;return d.shorturl}}catch(e){}finally{clearTimeout(tm)}
   return u;
 }
-async function share(n){
-  const text=n.title+"\n"+await shorten(n.link);
-  try{if(navigator.share){await navigator.share({title:n.title,text:text});return}await navigator.clipboard.writeText(text);toast("Link copied")}
-  catch(e){if(e&&e.name==="AbortError")return;try{await navigator.clipboard.writeText(text);toast("Link copied")}catch(_){}}
-}
 function act(cls,html,title,fn){const b=document.createElement("button");b.type="button";b.className="act "+cls;b.innerHTML=html;b.title=title;b.setAttribute("aria-label",title);b.onclick=e=>{e.stopPropagation();fn(b)};return b}
 const SHARE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>';
 function fillLangs(){const langs=IDX.countries[countrySel.value].languages,s=LS.get("wn_lang","");langSel.innerHTML="";langs.forEach(l=>langSel.add(new Option(l,l)));langSel.value=langs.includes(s)?s:langs[0]}
-function render(){
-  const list=$("list");list.innerHTML="";
-  let items=cat==="saved"?saved:((CD&&CD.feeds[langSel.value]&&CD.feeds[langSel.value][cat])||[]);
-  const s=q.trim().toLowerCase();
-  if(s)items=items.filter(n=>(n.title+" "+(n.source||"")).toLowerCase().includes(s));
-  $("meta").textContent=cat==="saved"?saved.length+" saved":(CD&&CD.updated?"Updated "+ago(CD.updated):"");
-  if(!items.length){list.innerHTML='<div class="empty">'+(cat==="saved"?"No saved news yet.":s?"No matching news.":"No news available yet.")+'</div>';return}
-  items.forEach(n=>{
-    const box=document.createElement("div");box.className="item";
-    const t=document.createElement("div");t.className="t";t.textContent=n.title;
-    const row=document.createElement("div");row.className="s";
-    const left=document.createElement("span"),b=document.createElement("b");b.textContent=n.source||"";left.append(b,(n.source?" · ":"")+ago(n.published));
-    const acts=document.createElement("span");acts.className="acts";
-    const st=act(isSaved(n.link)?"on":"",isSaved(n.link)?"★":"☆","Save",btn=>{toggleSave(n);if(cat==="saved")render();else{btn.classList.toggle("on",isSaved(n.link));btn.textContent=isSaved(n.link)?"★":"☆"}});
-    acts.append(st,act("",SHARE,"Share",()=>share(n)));row.append(left,acts);
-    const more=document.createElement("div");more.className="more";
-    const rel=n.related||[];
-    if(rel.length){const h=document.createElement("h4");h.textContent="Also reported by";const ul=document.createElement("ul");
-      rel.forEach(r=>{const li=document.createElement("li"),a=document.createElement("a");a.href=r.link;a.textContent=r.title;a.onclick=e=>e.stopPropagation();li.append(a,r.source?" ("+r.source+")":"");ul.append(li)});more.append(h,ul)}
-    const full=document.createElement("a");full.href=n.link;full.textContent="Read full story";full.onclick=e=>e.stopPropagation();more.append(full);
-    box.append(t,row,more);box.onclick=()=>box.classList.toggle("open");list.append(box);
-  });
+function skeleton(){list.innerHTML=Array(5).fill('<div class="sk"></div>').join("");$("moreBtn").hidden=true;$("meta").textContent=""}
+function showError(){
+  $("moreBtn").hidden=true;$("meta").textContent="";
+  list.innerHTML='<div class="empty err">Could not load news.<button id="retry" type="button">Retry</button></div>';
+  $("retry").onclick=()=>{IDX?loadCountry():init()};
 }
+function makeItem(n){
+  const box=document.createElement("div");box.className="item"+(read.has(n.link)?" read":"");
+  const t=document.createElement("div");t.className="t";t.textContent=n.title;
+  const row=document.createElement("div");row.className="s";
+  const left=document.createElement("span"),b=document.createElement("b");b.textContent=n.source||"";left.append(b,(n.source?" · ":"")+ago(n.published));
+  const acts=document.createElement("span");acts.className="acts";
+  const st=act(isSaved(n.link)?"on":"",isSaved(n.link)?"★":"☆","Save",btn=>{toggleSave(n);if(cat==="saved")render();else{btn.classList.toggle("on",isSaved(n.link));btn.textContent=isSaved(n.link)?"★":"☆"}});
+  acts.append(st,act("",SHARE,"Share",()=>share(n)));row.append(left,acts);
+  const more=document.createElement("div");more.className="more";
+  const rel=n.related||[];
+  if(rel.length){const h=document.createElement("h4");h.textContent="Also reported by";const ul=document.createElement("ul");
+    rel.forEach(r=>{const li=document.createElement("li"),a=document.createElement("a");a.href=r.link;a.textContent=r.title;a.onclick=e=>{e.stopPropagation();markRead(n.link)};li.append(a,r.source?" ("+r.source+")":"");ul.append(li)});more.append(h,ul)}
+  const full=document.createElement("a");full.href=n.link;full.textContent="Read full story";full.onclick=e=>{e.stopPropagation();markRead(n.link);box.classList.add("read")};more.append(full);
+  box.append(t,row,more);
+  box.onclick=()=>{box.classList.toggle("open");if(box.classList.contains("open")){markRead(n.link);box.classList.add("read")}};
+  return box;
+}
+function addItems(from,to){view.slice(from,to).forEach(n=>list.append(makeItem(n)));$("moreBtn").hidden=shown>=view.length}
+function render(){
+  const key=[countrySel.value,langSel.value,cat,q].join("|");
+  if(key!==lastKey){shown=PAGE;lastKey=key}
+  if(failed&&!CD&&cat!=="saved"){showError();return}
+  view=cat==="saved"?saved:((CD&&CD.feeds[langSel.value]&&CD.feeds[langSel.value][cat])||[]);
+  const s=q.trim().toLowerCase();
+  if(s)view=view.filter(n=>(n.title+" "+(n.source||"")).toLowerCase().includes(s));
+  $("meta").textContent=cat==="saved"?saved.length+" saved":(CD&&CD.updated?"Updated "+ago(CD.updated):"");
+  list.innerHTML="";
+  if(!view.length){$("moreBtn").hidden=true;list.innerHTML='<div class="empty">'+(cat==="saved"?"No saved news yet.":s?"No matching news.":"No news available yet.")+'</div>';return}
+  addItems(0,shown);
+}
+$("moreBtn").onclick=()=>{const from=shown;shown+=PAGE;addItems(from,shown)};
 async function loadCountry(){
   const code=countrySel.value;reloadBtn.classList.add("spin");
-  try{const r=await fetch("data/"+code+".json?t="+Date.now());if(!r.ok)throw 0;CD=await r.json();CDcode=code}
-  catch(e){if(CDcode!==code)CD=null}
+  if(CDcode!==code){CD=null;failed=false;if(cat!=="saved")skeleton()}
+  try{const r=await fetch("data/"+code+".json?t="+Date.now());if(!r.ok)throw 0;const d=await r.json();if(code!==countrySel.value)return;CD=d;CDcode=code;failed=false}
+  catch(e){if(code!==countrySel.value)return;if(CDcode!==code){CD=null;failed=true}else toast("Could not refresh")}
   pending=null;$("banner").hidden=true;reloadBtn.classList.remove("spin");render();
 }
 async function check(){
@@ -150,14 +178,24 @@ $("q").oninput=e=>{q=e.target.value;$("qx").hidden=!q;render()};
 $("qx").onclick=()=>{q="";$("q").value="";$("qx").hidden=true;render()};
 setInterval(check,300000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
-(async()=>{
-  applyTheme();buildTabs();
-  try{const r=await fetch("data/index.json?t="+Date.now());IDX=await r.json()}catch(e){$("list").innerHTML='<div class="empty">Could not load news.</div>';return}
+["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));
+function netUpdate(){$("net").hidden=navigator.onLine!==false}
+addEventListener("offline",netUpdate);
+addEventListener("online",()=>{netUpdate();if(IDX)loadCountry()});
+addEventListener("scroll",()=>{$("totop").hidden=scrollY<600},{passive:true});
+$("totop").onclick=()=>scrollTo({top:0,behavior:"smooth"});
+let ty=0,tx=0,pulling=false;
+addEventListener("touchstart",e=>{if(scrollY<=0&&e.touches.length===1){ty=e.touches[0].clientY;tx=e.touches[0].clientX;pulling=true}else pulling=false},{passive:true});
+addEventListener("touchend",e=>{if(!pulling)return;pulling=false;const t=e.changedTouches[0];if(t.clientY-ty>90&&Math.abs(t.clientX-tx)<60&&scrollY<=0&&IDX)loadCountry()},{passive:true});
+async function init(){
+  skeleton();
+  try{const r=await fetch("data/index.json?t="+Date.now());if(!r.ok)throw 0;IDX=await r.json()}catch(e){failed=true;showError();return}
+  failed=false;countrySel.innerHTML="";
   Object.entries(IDX.countries).sort((x,y)=>x[1].name.localeCompare(y[1].name)).forEach(([c,v])=>countrySel.add(new Option(v.name,c)));
   const sc=LS.get("wn_country","");countrySel.value=IDX.countries[sc]?sc:(IDX.countries.IN?"IN":countrySel.options[0].value);
   fillLangs();loadCountry();
-})();
-["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));
+}
+applyTheme();applyFs();buildTabs();netUpdate();init();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>

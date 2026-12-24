@@ -134,7 +134,9 @@ function buildTabs(){$("savedBtn").classList.toggle("on",cat==="saved");const c=
 $("savedBtn").onclick=()=>{if(cat==="saved"){cat=prevCat}else{prevCat=cat;cat="saved"}buildTabs();render()};
 const isSaved=l=>saved.some(x=>x.link===l);
 function toggleSave(n){const i=saved.findIndex(x=>x.link===n.link);i>=0?saved.splice(i,1):saved.unshift(n);LS.set("wn_saved",JSON.stringify(saved))}
-async function share(n){try{if(navigator.share){await navigator.share({title:n.title,text:n.title+"\n"+await shorten(n.link)});return}const t=n.title+"\n"+await shorten(n.link);await navigator.clipboard.writeText(t);toast("Link copied")}catch(e){if(e&&e.name==="AbortError")return;try{await navigator.clipboard.writeText(n.title+"\n"+n.link);toast("Link copied")}catch(_){}}}
+const SITE=location.origin+location.pathname.replace(/index\.html$/,"");
+async function shareText(n,long){return n.title+"\n"+(long?n.link:await shorten(n.link))+"\n\nMore news on ExaNews:\n"+SITE}
+async function share(n){try{const t=await shareText(n);if(navigator.share){await navigator.share({title:n.title,text:t});return}await navigator.clipboard.writeText(t);toast("Link copied")}catch(e){if(e&&e.name==="AbortError")return;try{await navigator.clipboard.writeText(await shareText(n,true));toast("Link copied")}catch(_){}}}
 const SHORT={};
 async function shorten(u){
   if(SHORT[u])return SHORT[u];

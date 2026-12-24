@@ -1,4 +1,5 @@
-import json, re, html, urllib.request, xml.etree.ElementTree as ET
+import json, re, html, os, time, urllib.request, xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
@@ -64,13 +65,24 @@ def related(desc, main_title):
         src = html.unescape(m.group(3)).strip()
         if t and t != main_title and not main_title.startswith(t[:40]):
             out.append({"title": t, "source": src, "link": html.unescape(m.group(1))})
-    return out[:4]
+    return out[:3]
 
-def fetch(gl, hl, lang):
-    url = f"https://news.google.com/rss?hl={hl}&gl={gl}&ceid={gl}:{lang}"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        root = ET.fromstring(r.read())
+TOPICS = {"top": None, "business": "BUSINESS", "technology": "TECHNOLOGY", "entertainment": "ENTERTAINMENT",
+          "sports": "SPORTS", "science": "SCIENCE", "health": "HEALTH"}
+
+def fetch(gl, hl, lang, topic):
+    base = f"https://news.google.com/rss/headlines/section/topic/{topic}" if topic else "https://news.google.com/rss"
+    url = f"{base}?hl={hl}&gl={gl}&ceid={gl}:{lang}"
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                root = ET.fromstring(r.read())
+            break
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(2)
     items = []
     for it in root.iter("item"):
         title = (it.findtext("title") or "").strip()
@@ -81,22 +93,54 @@ def fetch(gl, hl, lang):
             ts = parsedate_to_datetime(it.findtext("pubDate")).astimezone(timezone.utc).isoformat()
         except Exception:
             ts = ""
-        items.append({"title": title, "link": it.findtext("link"), "source": src, "published": ts,
-                      "related": related(it.findtext("description"), title)})
-        if len(items) >= 30:
+        item = {"title": title, "link": it.findtext("link"), "source": src, "published": ts}
+        if not topic:
+            item["related"] = related(it.findtext("description"), title)
+        items.append(item)
+        if len(items) >= (30 if not topic else 15):
             break
     return items
 
-out = {"updated": datetime.now(timezone.utc).isoformat(), "countries": {}}
-for gl, (name, langs) in COUNTRIES.items():
-    out["countries"][gl] = {"name": name, "languages": {}}
-    for label, hl, lang in langs:
-        try:
-            items = fetch(gl, hl, lang)
-        except Exception as e:
-            print("fail", gl, hl, e)
-            items = []
-        out["countries"][gl]["languages"][label] = items
+def work(job):
+    gl, label, hl, lang, cat = job
+    try:
+        return job, fetch(gl, hl, lang, TOPICS[cat])
+    except Exception as e:
+        print("fail", gl, hl, cat, e)
+        return job, None
 
-with open("data/news.json", "w", encoding="utf-8") as f:
-    json.dump(out, f, ensure_ascii=False)
+def load_old(gl):
+    try:
+        with open(f"data/{gl}.json", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+os.makedirs("data", exist_ok=True)
+jobs = [(gl, label, hl, lang, cat) for gl, (_, langs) in COUNTRIES.items()
+        for label, hl, lang in langs for cat in TOPICS]
+with ThreadPoolExecutor(8) as ex:
+    results = list(ex.map(work, jobs))
+
+got = {}
+for (gl, label, hl, lang, cat), items in results:
+    got[(gl, label, cat)] = items
+
+now = datetime.now(timezone.utc).isoformat()
+for gl, (name, langs) in COUNTRIES.items():
+    old = load_old(gl)
+    feeds = {}
+    for label, hl, lang in langs:
+        feeds[label] = {}
+        for cat in TOPICS:
+            items = got[(gl, label, cat)]
+            if items is None:
+                items = old.get("feeds", {}).get(label, {}).get(cat, [])
+            feeds[label][cat] = items
+    if feeds != old.get("feeds"):
+        with open(f"data/{gl}.json", "w", encoding="utf-8") as f:
+            json.dump({"updated": now, "feeds": feeds}, f, ensure_ascii=False)
+
+index = {"countries": {gl: {"name": n, "languages": [l[0] for l in langs]} for gl, (n, langs) in COUNTRIES.items()}}
+with open("data/index.json", "w", encoding="utf-8") as f:
+    json.dump(index, f, ensure_ascii=False)

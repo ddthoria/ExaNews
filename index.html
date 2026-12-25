@@ -135,23 +135,8 @@ $("savedBtn").onclick=()=>{if(cat==="saved"){cat=prevCat}else{prevCat=cat;cat="s
 const isSaved=l=>saved.some(x=>x.link===l);
 function toggleSave(n){const i=saved.findIndex(x=>x.link===n.link);i>=0?saved.splice(i,1):saved.unshift(n);LS.set("wn_saved",JSON.stringify(saved))}
 const SITE=location.origin+location.pathname.replace(/index\.html$/,"");
-async function shareText(n,long){return n.title+"\n"+(long?n.link:await shorten(n.link))+"\n\nMore news on ExaNews:\n"+SITE}
-async function share(n){try{const t=await shareText(n);if(navigator.share){await navigator.share({title:n.title,text:t});return}await navigator.clipboard.writeText(t);toast("Link copied")}catch(e){if(e&&e.name==="AbortError")return;try{await navigator.clipboard.writeText(await shareText(n,true));toast("Link copied")}catch(_){}}}
-const SHORT={};
-function jsonp(url,ms){return new Promise((res,rej)=>{
-  const cb="_sh"+Date.now()+Math.floor(Math.random()*1e4),sc=document.createElement("script");
-  const end=()=>{clearTimeout(tm);delete window[cb];sc.remove()};
-  const tm=setTimeout(()=>{end();rej(new Error("timeout"))},ms);
-  window[cb]=d=>{end();res(d)};sc.onerror=()=>{end();rej(new Error("error"))};
-  sc.src=url+"&callback="+cb;document.head.append(sc);
-})}
-async function shorten(u){
-  if(SHORT[u])return SHORT[u];
-  for(const h of ["is.gd","v.gd"]){
-    try{const d=await jsonp("https://"+h+"/create.php?format=json&url="+encodeURIComponent(u),3500);if(d&&d.shorturl){SHORT[u]=d.shorturl;return d.shorturl}}catch(e){}
-  }
-  return u;
-}
+const shareText=n=>n.title+"\n\nMore news on ExaNews:\n"+SITE;
+async function share(n){const t=shareText(n);try{if(navigator.share){await navigator.share({title:n.title,text:t});return}await navigator.clipboard.writeText(t);toast("Copied")}catch(e){if(e&&e.name==="AbortError")return;try{await navigator.clipboard.writeText(t);toast("Copied")}catch(_){}}}
 function act(cls,html,title,fn){const b=document.createElement("button");b.type="button";b.className="act "+cls;b.innerHTML=html;b.title=title;b.setAttribute("aria-label",title);b.onclick=e=>{e.stopPropagation();fn(b)};return b}
 const SHARE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>';
 function fillLangs(){const langs=IDX.countries[countrySel.value].languages,s=LS.get("wn_lang","");langSel.innerHTML="";langs.forEach(l=>langSel.add(new Option(l,l)));langSel.value=langs.includes(s)?s:langs[0]}

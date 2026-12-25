@@ -138,10 +138,18 @@ const SITE=location.origin+location.pathname.replace(/index\.html$/,"");
 async function shareText(n,long){return n.title+"\n"+(long?n.link:await shorten(n.link))+"\n\nMore news on ExaNews:\n"+SITE}
 async function share(n){try{const t=await shareText(n);if(navigator.share){await navigator.share({title:n.title,text:t});return}await navigator.clipboard.writeText(t);toast("Link copied")}catch(e){if(e&&e.name==="AbortError")return;try{await navigator.clipboard.writeText(await shareText(n,true));toast("Link copied")}catch(_){}}}
 const SHORT={};
+function jsonp(url,ms){return new Promise((res,rej)=>{
+  const cb="_sh"+Date.now()+Math.floor(Math.random()*1e4),sc=document.createElement("script");
+  const end=()=>{clearTimeout(tm);delete window[cb];sc.remove()};
+  const tm=setTimeout(()=>{end();rej(new Error("timeout"))},ms);
+  window[cb]=d=>{end();res(d)};sc.onerror=()=>{end();rej(new Error("error"))};
+  sc.src=url+"&callback="+cb;document.head.append(sc);
+})}
 async function shorten(u){
   if(SHORT[u])return SHORT[u];
-  const c=new AbortController(),tm=setTimeout(()=>c.abort(),4000);
-  try{const r=await fetch("https://is.gd/create.php?format=json&url="+encodeURIComponent(u),{signal:c.signal});const d=await r.json();if(d.shorturl){SHORT[u]=d.shorturl;return d.shorturl}}catch(e){}finally{clearTimeout(tm)}
+  for(const h of ["is.gd","v.gd"]){
+    try{const d=await jsonp("https://"+h+"/create.php?format=json&url="+encodeURIComponent(u),3500);if(d&&d.shorturl){SHORT[u]=d.shorturl;return d.shorturl}}catch(e){}
+  }
   return u;
 }
 function act(cls,html,title,fn){const b=document.createElement("button");b.type="button";b.className="act "+cls;b.innerHTML=html;b.title=title;b.setAttribute("aria-label",title);b.onclick=e=>{e.stopPropagation();fn(b)};return b}

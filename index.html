@@ -49,16 +49,21 @@ main{max-width:760px;margin:0 auto;padding:14px}
 #net{background:#b45309;color:#fff;padding:8px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;text-align:center}
 #banner{display:block;width:100%;margin-bottom:12px;padding:10px;border:0;border-radius:10px;background:var(--accent);color:var(--on);font-size:14px;cursor:pointer}
 .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}
-.item:hover,.item.open{border-color:var(--accent)}
+.item{--c:#1a56db;border-left:6px solid var(--c);border-radius:6px 14px 14px 6px}
+.item:nth-child(5n+2){--c:#e11d48}.item:nth-child(5n+3){--c:#059669}.item:nth-child(5n+4){--c:#d97706}.item:nth-child(5n+5){--c:#7c3aed}
+.item:hover,.item.open{border-color:var(--line);border-left-color:var(--c)}
 .t{font-size:calc(16px*var(--fs,1));line-height:1.4;font-weight:600}
 .item.read .t{opacity:.55;font-weight:500}
 .s{margin-top:6px;font-size:calc(12px*var(--fs,1));color:var(--mute);display:flex;justify-content:space-between;align-items:center;gap:8px}
-.s b{color:var(--accent);font-weight:600}
+.s b{background:var(--c);color:#fff;padding:2px 9px;border-radius:999px;font-size:calc(11px*var(--fs,1));font-weight:600}
 .acts{display:flex;gap:4px}
 .act{background:none;border:0;color:var(--mute);font-size:20px;line-height:1;padding:6px 8px;cursor:pointer}
 .act.on{color:var(--accent)}
-.more{display:none;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);font-size:calc(14px*var(--fs,1));line-height:1.5}
-.item.open .more{display:block}
+.more{display:block;max-height:0;opacity:0;visibility:hidden;overflow:hidden;margin-top:0;padding-top:0;border-top:1px solid transparent;font-size:calc(14px*var(--fs,1));line-height:1.5;transition:max-height .35s ease,opacity .3s ease,margin-top .3s ease,padding-top .3s ease,border-color .3s ease,visibility 0s linear .35s}
+.item.open .more{max-height:700px;opacity:1;visibility:visible;margin-top:10px;padding-top:12px;border-top-color:var(--line);transition-delay:0s}
+.item{transition:transform .12s ease,border-color .2s ease}
+.item:active{transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){.item,.more{transition:none}}
 .more h4{margin:0 0 6px;font-size:12px;color:var(--mute);font-weight:600}
 .more ul{margin:0 0 10px;padding-left:18px}.more li{margin-bottom:6px}
 .more a{color:var(--accent);text-decoration:none}

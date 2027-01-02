@@ -62,6 +62,8 @@ main{max-width:760px;margin:0 auto;padding:14px}
 .more{display:block;max-height:0;opacity:0;visibility:hidden;overflow:hidden;margin-top:0;padding-top:0;border-top:1px solid transparent;font-size:calc(14px*var(--fs,1));line-height:1.5;transition:max-height .35s ease,opacity .3s ease,margin-top .3s ease,padding-top .3s ease,border-color .3s ease,visibility 0s linear .35s}
 .item.open .more{max-height:700px;opacity:1;visibility:visible;margin-top:10px;padding-top:12px;border-top-color:var(--line);transition-delay:0s}
 .item{transition:transform .12s ease,border-color .2s ease}
+@keyframes hl{0%,100%{box-shadow:0 0 0 0 transparent}30%{box-shadow:0 0 0 4px var(--accent)}}
+.item.hl{animation:hl 1.6s ease 1}
 .item:active{transform:scale(.985)}
 @media (prefers-reduced-motion:reduce){.item,.more{transition:none}}
 .more h4{margin:0 0 6px;font-size:12px;color:var(--mute);font-weight:600}
@@ -128,7 +130,7 @@ try{saved=JSON.parse(LS.get("wn_saved","[]"))}catch(e){}
 try{read=new Set(JSON.parse(LS.get("wn_read","[]")))}catch(e){}
 function markRead(l){if(read.has(l))return;read.add(l);const a=[...read].slice(-500);read=new Set(a);LS.set("wn_read",JSON.stringify(a))}
 function ago(iso){if(!iso)return"";const m=Math.round((Date.now()-new Date(iso))/60000);if(m<1)return"just now";if(m<60)return m+" min ago";const h=Math.round(m/60);return h<24?h+" h ago":Math.round(h/24)+" d ago"}
-function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1800)}
+function toast(t,ms){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),ms||1800)}
 const THEMES=["auto","light","dark"],ICON={auto:"◐",light:"☀",dark:"☾"};
 function applyTheme(){const t=LS.get("wn_theme","auto");t==="auto"?root.removeAttribute("data-theme"):root.setAttribute("data-theme",t);$("theme").textContent=ICON[t];$("theme").title="Theme: "+t[0].toUpperCase()+t.slice(1);$("theme").setAttribute("aria-label",$("theme").title)}
 $("theme").onclick=()=>{const t=LS.get("wn_theme","auto");LS.set("wn_theme",THEMES[(THEMES.indexOf(t)+1)%3]);applyTheme()};
@@ -138,9 +140,12 @@ $("fsBtn").onclick=()=>{const o=["s","m","l"],k=LS.get("wn_fs","m");LS.set("wn_f
 function buildTabs(){$("savedBtn").classList.toggle("on",cat==="saved");const c=$("cats");c.innerHTML="";CATS.forEach(([k,n])=>{const b=document.createElement("button");b.type="button";b.className="chip"+(k===cat?" on":"");b.textContent=n;b.onclick=()=>{cat=k;LS.set("wn_cat",k);buildTabs();render()};c.append(b)})}
 $("savedBtn").onclick=()=>{if(cat==="saved"){cat=prevCat}else{prevCat=cat;cat="saved"}buildTabs();render()};
 const isSaved=l=>saved.some(x=>x.link===l);
-function toggleSave(n){const i=saved.findIndex(x=>x.link===n.link);i>=0?saved.splice(i,1):saved.unshift(n);LS.set("wn_saved",JSON.stringify(saved))}
+function toggleSave(n){const i=saved.findIndex(x=>x.link===n.link);if(i>=0)saved.splice(i,1);else saved.unshift(cat==="saved"?n:{...n,ctx:{c:countrySel.value,l:langSel.value,k:cat}});LS.set("wn_saved",JSON.stringify(saved))}
 const SITE=location.origin+location.pathname.replace(/index\.html$/,"");
-const shareText=n=>n.title+"\n\nMore news on ExaNews:\n"+SITE;
+function sid(l){let h=5381;for(const ch of l)h=((h*33)^ch.charCodeAt(0))>>>0;return h.toString(36)}
+function ctxOf(n){return cat==="saved"?n.ctx:{c:countrySel.value,l:langSel.value,k:cat}}
+function shareUrl(n){const x=ctxOf(n);return x&&x.c&&x.l&&x.k?SITE+"?s="+encodeURIComponent([x.c,x.l,x.k,sid(n.link)].join(".")):SITE}
+const shareText=n=>n.title+"\n\nMore news on ExaNews:\n"+shareUrl(n);
 async function share(n){const t=shareText(n);try{if(navigator.share){await navigator.share({title:n.title,text:t});return}await navigator.clipboard.writeText(t);toast("Copied")}catch(e){if(e&&e.name==="AbortError")return;try{await navigator.clipboard.writeText(t);toast("Copied")}catch(_){}}}
 function act(cls,html,title,fn){const b=document.createElement("button");b.type="button";b.className="act "+cls;b.innerHTML=html;b.title=title;b.setAttribute("aria-label",title);b.onclick=e=>{e.stopPropagation();fn(b)};return b}
 const SHARE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>';
@@ -152,7 +157,7 @@ function showError(){
   $("retry").onclick=()=>{IDX?loadCountry():init()};
 }
 function makeItem(n){
-  const box=document.createElement("div");box.className="item"+(read.has(n.link)?" read":"");
+  const box=document.createElement("div");box.className="item"+(read.has(n.link)?" read":"");box.dataset.id=sid(n.link);
   const t=document.createElement("div");t.className="t";t.textContent=n.title;
   const row=document.createElement("div");row.className="s";
   const left=document.createElement("span"),b=document.createElement("b");b.textContent=n.source||"";left.append(b,(n.source?" · ":"")+ago(n.published));
@@ -217,7 +222,26 @@ async function init(){
   failed=false;countrySel.innerHTML="";
   Object.entries(IDX.countries).sort((x,y)=>x[1].name.localeCompare(y[1].name)).forEach(([c,v])=>countrySel.add(new Option(v.name,c)));
   const sc=LS.get("wn_country","");countrySel.value=IDX.countries[sc]?sc:(IDX.countries.IN?"IN":countrySel.options[0].value);
-  fillLangs();loadCountry();
+  const dp=parseDeep();
+  if(dp){countrySel.value=dp.c;cat=dp.k;buildTabs()}
+  fillLangs();
+  if(dp)langSel.value=dp.l;
+  await loadCountry();
+  if(dp){history.replaceState(null,"",SITE);openDeep(dp)}
+}
+function parseDeep(){
+  const v=new URLSearchParams(location.search).get("s");if(!v||!IDX)return null;
+  const [c,l,k,id]=v.split(".");
+  if(c&&l&&k&&id&&IDX.countries[c]&&IDX.countries[c].languages.includes(l)&&CATS.some(x=>x[0]===k))return{c,l,k,id};
+  return null;
+}
+function openDeep(d){
+  const items=(CD&&CD.feeds[d.l]&&CD.feeds[d.l][d.k])||[];
+  const i=items.findIndex(n=>sid(n.link)===d.id);
+  if(i<0){toast("This story is no longer in the latest news",3500);return}
+  shown=Math.max(shown,Math.ceil((i+1)/PAGE)*PAGE);render();
+  const el=list.querySelector('[data-id="'+d.id+'"]');
+  if(el){el.classList.add("open","read","hl");markRead(items[i].link);if(el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"center"})}
 }
 function openAbout(){if(IDX)$("abCount").textContent=Object.keys(IDX.countries).length;$("about").hidden=false}
 function closeAbout(){$("about").hidden=true}
